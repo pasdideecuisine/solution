@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>366 — L'Almanach des repas équilibrés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#1F3A2E;
+    --pine-deep:#152A21;
+    --paper:#F6F0DE;
+    --paper-dim:#EAE1C6;
+    --gold:#D9A441;
+    --gold-deep:#B4832A;
+    --berry:#A63D40;
+    --ink:#20241E;
+    --ink-soft:#5A6156;
+    --line:rgba(32,36,30,0.12);
+    --line-light:rgba(246,240,222,0.18);
+    --radius:14px;
+    --shadow:0 10px 30px rgba(21,42,33,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--pine);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(217,164,65,0.10), transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(166,61,64,0.10), transparent 40%);
+    color:var(--paper);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces', serif;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ===== Header ===== */
+  header.app-head{
+    padding:22px 28px 16px;
+    display:flex;align-items:flex-start;justify-content:space-between;
+    gap:20px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line-light);
+  }
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.18em;
+    text-transform:uppercase;color:var(--gold);
+  }
+  .brand h1{margin:0;font-size:30px;font-weight:600;letter-spacing:-0.01em;}
+  .brand .sub{font-size:13px;color:rgba(246,240,222,0.65);max-width:520px;line-height:1.5;}
+
+  .foyer-zone{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+  .foyer-label{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:rgba(246,240,222,0.55);}
+  .foyer-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:520px;}
+  .chip{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(246,240,222,0.08);
+    border:1px solid var(--line-light);
+    padding:5px 8px 5px 12px;border-radius:999px;font-size:13px;
+  }
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none;}
+  .chip button{
+    background:transparent;border:none;color:rgba(246,240,222,0.55);
+    font-size:15px;line-height:1;padding:2px 4px;border-radius:50%;
+  }
+  .chip button:hover{color:var(--berry);}
+  .btn{
+    border:1px solid var(--gold);background:var(--gold);color:var(--pine-deep);
+    font-weight:600;font-size:13px;padding:9px 16px;border-radius:999px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(217,164,65,0.35);}
+  .btn.ghost{background:transparent;color:var(--paper);border-color:var(--line-light);}
+  .btn.ghost:hover{border-color:var(--gold);box-shadow:none;}
+  .btn.small{padding:6px 12px;font-size:12px;}
+
+  /* ===== Day ribbon ===== */
+  .day-nav{
+    display:flex;align-items:center;gap:12px;
+    padding:16px 28px;flex-wrap:wrap;
+  }
+  .day-nav .arrow{
+    background:rgba(246,240,222,0.08);border:1px solid var(--line-light);
+    color:var(--paper);width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .day-nav .arrow:hover{background:rgba(246,240,222,0.16);}
+  .date-picker-wrap{display:flex;align-items:center;gap:10px;}
+  .date-picker-wrap input[type=date]{
+    background:rgba(246,240,222,0.08);border:1px solid var(--line-light);
+    color:var(--paper);border-radius:8px;padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:13px;
+  }
+  .day-badge{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--gold);
+    background:rgba(217,164,65,0.12);border:1px solid rgba(217,164,65,0.3);
+    padding:6px 12px;border-radius:999px;
+  }
+  .budget-filter{
+    display:flex;align-items:center;gap:6px;font-size:12.5px;
+    color:rgba(246,240,222,0.75);cursor:pointer;user-select:none;
+  }
+  .budget-filter input{accent-color:var(--gold);width:14px;height:14px;}
+  .meal-tabs{display:flex;gap:6px;background:rgba(246,240,222,0.06);border:1px solid var(--line-light);border-radius:999px;padding:3px;}
+  .meal-tab{
+    border:none;background:transparent;color:rgba(246,240,222,0.65);
+    font-size:13px;font-weight:600;padding:7px 16px;border-radius:999px;
+  }
+  .meal-tab.active{background:var(--gold);color:var(--pine-deep);}
+  .search-wrap{margin-left:auto;display:flex;gap:14px;align-items:center;}
+  .search-wrap input[type=text]{
+    background:rgba(246,240,222,0.08);border:1px solid var(--line-light);
+    color:var(--paper);border-radius:999px;padding:8px 14px;font-size:13px;width:200px;
+  }
+  .search-wrap input::placeholder{color:rgba(246,240,222,0.4);}
+
+  /* ===== Layout ===== */
+  main{padding:8px 28px 60px;max-width:1180px;margin:0 auto;}
+  .layout{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start;}
+  @media(max-width:880px){.layout{grid-template-columns:1fr;}}
+
+  /* ===== Recipe card ===== */
+  .card{
+    background:var(--paper);color:var(--ink);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .recipe-head{
+    display:grid;grid-template-columns:auto 1fr;gap:22px;
+    padding:26px 26px 18px;border-bottom:1px dashed var(--line);
+  }
+  @media(max-width:600px){.recipe-head{grid-template-columns:1fr;}}
+  .plate{
+    width:118px;height:118px;border-radius:50%;
+    box-shadow:inset 0 0 0 8px var(--paper), 0 0 0 1px var(--line), 0 6px 14px rgba(0,0,0,0.15);
+    position:relative;flex:none;
+  }
+  .plate::after{
+    content:"";position:absolute;inset:26px;border-radius:50%;
+    background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .plate-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--ink-soft);flex-wrap:wrap;}
+  .plate-legend span{display:flex;align-items:center;gap:5px;}
+  .swatch{width:8px;height:8px;border-radius:2px;display:inline-block;}
+  .recipe-titles .tag-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;
+    letter-spacing:0.06em;padding:4px 9px;border-radius:6px;
+  }
+  .tag.cuisine{background:rgba(166,61,64,0.12);color:var(--berry);}
+  .tag.time{background:rgba(31,58,46,0.10);color:var(--pine);}
+  .tag.kcal{background:rgba(217,164,65,0.18);color:var(--gold-deep);}
+  .tag.price{background:rgba(31,58,46,0.14);color:var(--pine);}
+  .tag.price.eco{background:rgba(31,58,46,0.16);color:var(--pine);font-weight:600;}
+  .tag.price.genereux{background:rgba(166,61,64,0.10);color:var(--berry);}
+  .recipe-titles h2{margin:0 0 6px;font-size:26px;line-height:1.2;}
+  .recipe-titles .desc{font-size:13.5px;color:var(--ink-soft);line-height:1.5;max-width:520px;}
+
+  .section-title{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;
+    letter-spacing:0.12em;color:var(--ink-soft);margin:22px 26px 10px;
+  }
+  .ingredients{padding:0 26px 8px;}
+  .ing-row{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+    padding:10px 0;border-bottom:1px solid var(--line);
+  }
+  .ing-row:last-child{border-bottom:none;}
+  .ing-name{font-size:14.5px;}
+  .ing-cat{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-left:6px;}
+  .ing-qty{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14.5px;white-space:nowrap;}
+  .ing-breakdown{font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-family:'IBM Plex Mono',monospace;}
+
+  .steps{padding:6px 26px 24px;}
+  .step{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);}
+  .step:last-child{border-bottom:none;}
+  .step-num{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--gold-deep);
+    background:rgba(217,164,65,0.16);width:24px;height:24px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;
+  }
+  .step p{margin:0;font-size:14px;line-height:1.55;padding-top:2px;}
+
+  .foot-note{
+    padding:14px 26px 22px;font-size:12px;color:var(--ink-soft);
+    border-top:1px dashed var(--line);line-height:1.5;
+  }
+
+  /* ===== Side panel ===== */
+  .side-card{
+    background:rgba(246,240,222,0.06);border:1px solid var(--line-light);
+    border-radius:var(--radius);padding:20px;
+  }
+  .side-card h3{margin:0 0 4px;font-size:16px;}
+  .side-card .hint{font-size:12px;color:rgba(246,240,222,0.55);margin-bottom:14px;line-height:1.5;}
+  .person-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:9px 0;border-bottom:1px solid var(--line-light);font-size:13px;
+  }
+  .person-row:last-child{border-bottom:none;}
+  .person-row .pname{font-weight:600;}
+  .person-row .pmeta{font-size:11px;color:rgba(246,240,222,0.5);}
+  .person-row .pkcal{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:12.5px;}
+  .budget-box{
+    display:flex;justify-content:space-between;align-items:center;
+    background:rgba(217,164,65,0.10);border:1px solid rgba(217,164,65,0.25);
+    border-radius:10px;padding:10px 14px;font-size:13px;
+  }
+  .budget-box .bamount{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--gold);font-size:15px;}
+
+  .browse-toggle{
+    margin-top:18px;padding-top:16px;border-top:1px dashed var(--line-light);
+  }
+  .recipe-list{max-height:340px;overflow-y:auto;margin-top:10px;display:none;}
+  .recipe-list.open{display:block;}
+  .recipe-list-item{
+    padding:8px 6px;border-radius:8px;font-size:12.5px;cursor:pointer;
+    display:flex;justify-content:space-between;gap:8px;
+  }
+  .recipe-list-item:hover{background:rgba(246,240,222,0.08);}
+  .recipe-list-item .rli-date{font-family:'IBM Plex Mono',monospace;color:var(--gold);flex:none;}
+
+  /* ===== Modal ===== */
+  .overlay{
+    position:fixed;inset:0;background:rgba(21,42,33,0.6);backdrop-filter:blur(2px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--paper);color:var(--ink);border-radius:var(--radius);
+    width:100%;max-width:420px;padding:26px;box-shadow:var(--shadow);
+  }
+  .modal h3{margin:0 0 4px;font-size:20px;}
+  .modal .hint{font-size:12px;color:var(--ink-soft);margin-bottom:18px;line-height:1.5;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+  .field input,.field select{
+    width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;font-size:14px;font-family:inherit;color:var(--ink);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .btn.dark{background:var(--pine);color:var(--paper);border-color:var(--pine);}
+  .btn.text{background:transparent;border-color:transparent;color:var(--ink-soft);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:rgba(246,240,222,0.2);border-radius:8px;}
+
+  .empty-note{
+    font-size:12.5px;color:rgba(246,240,222,0.55);background:rgba(217,164,65,0.08);
+    border:1px solid rgba(217,164,65,0.25);padding:10px 14px;border-radius:10px;margin-bottom:14px;line-height:1.5;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <div class="brand">
+    <span class="eyebrow">L'almanach — 366 jours</span>
+    <h1>Un repas équilibré, chaque jour de l'année</h1>
+    <p class="sub">Chaque date compose une combinaison différente — protéine, féculent complet et deux légumes — pensée pour varier les plaisirs et rester rapide à cuisiner. Ajoutez votre foyer pour transformer chaque recette en quantités justes, pour tout le monde.</p>
+  </div>
+  <div class="foyer-zone">
+    <span class="foyer-label">Mon foyer</span>
+    <div class="foyer-chips" id="foyerChips"></div>
+    <button class="btn" id="openAddPerson">+ Ajouter une personne</button>
+  </div>
+</header>
+
+<div class="day-nav">
+  <button class="arrow" id="prevDay">&#8592;</button>
+  <div class="date-picker-wrap">
+    <input type="date" id="datePicker">
+    <span class="day-badge mono" id="dayBadge"></span>
+  </div>
+  <button class="arrow" id="nextDay">&#8594;</button>
+  <button class="btn ghost small" id="todayBtn">Aujourd'hui</button>
+  <div class="meal-tabs">
+    <button class="meal-tab active" data-meal="dejeuner">☀️ Déjeuner</button>
+    <button class="meal-tab" data-meal="diner">🌙 Dîner</button>
+  </div>
+  <div class="search-wrap">
+    <label class="budget-filter"><input type="checkbox" id="budgetOnly"> Repas bon marché uniquement (€)</label>
+    <input type="text" id="searchInput" placeholder="Chercher une recette…">
+  </div>
+</div>
+
+<main>
+  <div class="layout">
+    <div class="card" id="recipeCard"></div>
+
+    <aside>
+      <div class="side-card">
+        <h3>Portions du foyer</h3>
+        <p class="hint">Calculées à partir de la taille, du poids, de l'âge et du niveau d'activité de chacun (formule de Mifflin-St Jeor), pour env. 35% des besoins journaliers sur ce repas.</p>
+        <div id="budgetTotal" style="margin-bottom:12px;"></div>
+        <div id="personList"></div>
+        <div class="browse-toggle">
+          <button class="btn ghost small" id="toggleBrowse" style="width:100%;">Parcourir les 366 recettes</button>
+          <div class="recipe-list" id="recipeList"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>Ajouter une personne</h3>
+    <p class="hint">Ces informations restent sur votre appareil et servent uniquement à calculer les quantités à cuisiner.</p>
+    <div class="field">
+      <label>Prénom</label>
+      <input type="text" id="pName" placeholder="Ex. Léa">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Sexe</label>
+        <select id="pSexe">
+          <option value="F">Femme</option>
+          <option value="H">Homme</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Âge</label>
+        <input type="number" id="pAge" min="1" max="110" placeholder="30">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Taille (cm)</label>
+        <input type="number" id="pTaille" min="80" max="230" placeholder="170">
+      </div>
+      <div class="field">
+        <label>Poids (kg)</label>
+        <input type="number" id="pPoids" min="20" max="250" placeholder="65">
+      </div>
+    </div>
+    <div class="field">
+      <label>Activité physique</label>
+      <select id="pActivite">
+        <option value="sedentaire">Sédentaire (peu ou pas de sport)</option>
+        <option value="actif">Métier physique / actif</option>
+        <option value="sportif">Sportif (entraînement régulier)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn text" id="cancelAdd">Annuler</button>
+      <button class="btn dark" id="confirmAdd">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================= DATA ============================= */
+const PROTEINS = [
+  {name:"Poulet (filet)", kcal:165, type:"viande", price100:0.90},
+  {name:"Bœuf haché 5%", kcal:137, type:"viande", price100:1.10},
+  {name:"Dinde (filet)", kcal:135, type:"viande", price100:0.85},
+  {name:"Porc (filet mignon)", kcal:143, type:"viande", price100:0.95},
+  {name:"Saumon", kcal:208, type:"poisson", price100:1.80},
+  {name:"Cabillaud", kcal:82, type:"poisson", price100:1.60},
+  {name:"Crevettes", kcal:99, type:"poisson", price100:2.20},
+  {name:"Thon frais", kcal:144, type:"poisson", price100:1.90},
+  {name:"Sardines", kcal:208, type:"poisson", price100:0.60},
+  {name:"Tofu ferme", kcal:145, type:"vegetal", price100:0.70},
+  {name:"Tempeh", kcal:192, type:"vegetal", price100:0.90},
+  {name:"Œufs", kcal:155, type:"oeuf", price100:0.35},
+  {name:"Lentilles corail cuites", kcal:116, type:"vegetal", price100:0.30},
+  {name:"Pois chiches cuits", kcal:164, type:"vegetal", price100:0.30},
+  {name:"Haricots rouges cuits", kcal:127, type:"vegetal", price100:0.30}
+];
+const CARBS = [
+  {name:"Riz complet", kcal:350, form:"grain", price100:0.25},
+  {name:"Riz basmati", kcal:356, form:"grain", price100:0.30},
+  {name:"Quinoa", kcal:368, form:"grain", price100:0.90},
+  {name:"Pâtes complètes", kcal:350, form:"grain", price100:0.25},
+  {name:"Boulgour", kcal:342, form:"grain", price100:0.30},
+  {name:"Semoule complète", kcal:360, form:"grain", price100:0.25},
+  {name:"Patate douce", kcal:86, form:"racine", price100:0.35},
+  {name:"Pomme de terre", kcal:77, form:"racine", price100:0.15},
+  {name:"Pain complet", kcal:247, form:"pain", price100:0.35}
+];
+const VEGGIES = [
+  {name:"Brocoli", kcal:34, price100:0.35}, {name:"Courgette", kcal:17, price100:0.25}, {name:"Poivron", kcal:31, price100:0.45},
+  {name:"Épinards", kcal:23, price100:0.40}, {name:"Carotte", kcal:41, price100:0.15}, {name:"Haricots verts", kcal:31, price100:0.40},
+  {name:"Aubergine", kcal:25, price100:0.35}, {name:"Chou-fleur", kcal:25, price100:0.30}, {name:"Tomate", kcal:18, price100:0.35},
+  {name:"Champignons", kcal:22, price100:0.45}, {name:"Chou kale", kcal:49, price100:0.50}, {name:"Petits pois", kcal:81, price100:0.30},
+  {name:"Fenouil", kcal:31, price100:0.40}, {name:"Betterave", kcal:43, price100:0.25}
+];
+const PRICE_OIL = 0.90; // € / 100g d'huile d'olive
+const PRICE_AROMATES = 0.20; // € forfait ail, épices, herbes pour la portion
+const CUISINES = [
+  {label:"méditerranéenne", noun:"méditerranéenne", aromatics:"ail et origan", sauce:"un filet d'huile d'olive, du jus de citron et de l'origan"},
+  {label:"asiatique", noun:"asiatique", aromatics:"gingembre et ail", sauce:"de la sauce soja, du gingembre râpé et une touche d'huile de sésame"},
+  {label:"mexicaine", noun:"mexicaine", aromatics:"cumin et paprika", sauce:"du cumin, du paprika fumé et un filet de citron vert"},
+  {label:"indienne", noun:"indienne", aromatics:"curcuma et curry", sauce:"du curry, du curcuma et un trait de lait de coco"},
+  {label:"marocaine", noun:"marocaine", aromatics:"ras-el-hanout", sauce:"du ras-el-hanout et de la coriandre fraîche"},
+  {label:"à la française", noun:"française", aromatics:"échalote et thym", sauce:"de la moutarde à l'ancienne, de l'échalote et du thym"},
+  {label:"italienne", noun:"italienne", aromatics:"ail et basilic", sauce:"de l'ail, du basilic frais et un peu de parmesan"},
+  {label:"scandinave", noun:"scandinave", aromatics:"aneth", sauce:"de l'aneth frais, du citron et une touche de moutarde"},
+  {label:"provençale", noun:"provençale", aromatics:"herbes de Provence", sauce:"des herbes de Provence et de l'ail"},
+  {label:"thaïlandaise", noun:"thaïlandaise", aromatics:"citronnelle", sauce:"du lait de coco, de la citronnelle et un peu de piment doux"},
+  {label:"grecque", noun:"grecque", aromatics:"citron et origan", sauce:"du citron, de l'origan et un peu de feta émiettée"},
+  {label:"libanaise", noun:"libanaise", aromatics:"sumac et menthe", sauce:"du sumac, de la menthe fraîche et du citron"}
+];
+const TIPS = [
+  "Ajoutez une pincée de graines de sésame ou de tournesol pour le croquant.",
+  "Parsemez d'herbes fraîches ciselées juste avant de servir.",
+  "Un filet de citron réveille tous les parfums du plat.",
+  "Quelques amandes effilées ou noix concassées apportent du croustillant.",
+  "Un peu de yaourt nature à part adoucit joliment l'ensemble."
+];
+const COOK = {
+  viande:{verb:"Faites cuire", time:8},
+  poisson:{verb:"Poêlez", time:5},
+  vegetal:{verb:"Faites dorer", time:7},
+  oeuf:{verb:"Cuisez en omelette", time:5}
+};
+
+const MEAL_DEFS = {
+  dejeuner: {label:"Déjeuner", share:0.35, shift:0},
+  diner: {label:"Dîner", share:0.30, shift:183}
+};
+
+function makeMeal(i, mealKey){
+  const def = MEAL_DEFS[mealKey];
+  const k = i + def.shift; // shift the index so lunch and dinner combos differ
+  const protein = PROTEINS[k % PROTEINS.length];
+  const cuisine = CUISINES[(k*7) % CUISINES.length];
+  const carb = CARBS[(k*5) % CARBS.length];
+  const veg1 = VEGGIES[(k*3) % VEGGIES.length];
+  let veg2idx = (k*11+4) % VEGGIES.length;
+  if(veg2idx === (k*3)%VEGGIES.length) veg2idx = (veg2idx+1)%VEGGIES.length;
+  const veg2 = VEGGIES[veg2idx];
+
+  const variant = k % 3;
+  let title;
+  if(variant===0) title = `${protein.name} ${cuisine.label}, ${carb.name.toLowerCase()} et ${veg1.name.toLowerCase()}`;
+  else if(variant===1) title = `Bol ${cuisine.label} : ${protein.name.toLowerCase()}, ${carb.name.toLowerCase()}, ${veg1.name.toLowerCase()} et ${veg2.name.toLowerCase()}`;
+  else title = `${protein.name} façon ${cuisine.noun} — ${carb.name.toLowerCase()}, ${veg1.name.toLowerCase()} et ${veg2.name.toLowerCase()}`;
+  title = title.charAt(0).toUpperCase()+title.slice(1);
+
+  // per-serving (1 personne) base quantities
+  const ingredients = [
+    {name:protein.name, cat:"protéine", qty:130, unit:"g", kcal100:protein.kcal, price100:protein.price100},
+    {name:carb.name, cat:"féculent", qty: carb.form==="racine"?200:(carb.form==="pain"?90:65), unit:"g", kcal100:carb.kcal, price100:carb.price100},
+    {name:veg1.name, cat:"légume", qty:100, unit:"g", kcal100:veg1.kcal, price100:veg1.price100},
+    {name:veg2.name, cat:"légume", qty:100, unit:"g", kcal100:veg2.kcal, price100:veg2.price100},
+    {name:"Huile d'olive", cat:"matière grasse", qty:8, unit:"g", kcal100:884, price100:PRICE_OIL},
+    {name: cuisine.aromatics.charAt(0).toUpperCase()+cuisine.aromatics.slice(1), cat:"aromates", qty:1, unit:"portion", kcal100:0, price100:0, fixedPrice:PRICE_AROMATES}
+  ];
+  const kcalPerServing = ingredients.reduce((s,ing)=> s + (ing.kcal100 * ing.qty/100), 0);
+  const costPerServing = ingredients.reduce((s,ing)=> s + (ing.fixedPrice!==undefined ? ing.fixedPrice : ing.price100 * ing.qty/100), 0);
+  const budgetTier = costPerServing < 2.2 ? "eco" : costPerServing < 3.5 ? "moyen" : "genereux";
+
+  const cookInfo = COOK[protein.type];
+  const carbStep = carb.form==="grain"
+    ? `Pendant ce temps, cuisez ${carb.name.toLowerCase()} selon les instructions du paquet, environ 10 à 15 minutes.`
+    : carb.form==="racine"
+    ? `Pendant ce temps, coupez ${carb.name.toLowerCase()} en dés et faites-la cuire à la vapeur ou au four, 15 à 20 minutes.`
+    : `Faites griller légèrement ${carb.name.toLowerCase()}.`;
+  const prepTime = 15 + (carb.form==="racine"?7: carb.form==="grain"?3:0) + (protein.type==="viande"?2:0);
+
+  const steps = [
+    `${cookInfo.verb} ${protein.name.toLowerCase()} avec ${cuisine.aromatics}, environ ${cookInfo.time} minutes, jusqu'à ce qu'il soit bien coloré.`,
+    carbStep,
+    `Faites sauter ${veg1.name.toLowerCase()} et ${veg2.name.toLowerCase()} à la poêle ou à la vapeur 5 à 7 minutes, pour qu'ils restent croquants.`,
+    `Dressez le tout dans une assiette et assaisonnez avec ${cuisine.sauce}.`,
+    TIPS[(k+ (mealKey==='diner'?2:0)) % TIPS.length]
+  ];
+
+  return {
+    mealKey, mealLabel: def.label, mealShare: def.share,
+    title, cuisine:cuisine.label, prepTime, kcalPerServing, costPerServing, budgetTier,
+    vegGrams: 200, proteinGrams:130, carbGrams: ingredients[1].qty,
+    ingredients, steps
+  };
+}
+
+function buildDays(){
+  const days = [];
+  const start = new Date(2028,0,1); // 2028 = leap year, gives us 366 days
+  for(let i=0;i<366;i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    days.push({
+      id:i, month:d.getMonth(), day:d.getDate(),
+      dateLabel: d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long'}),
+      meals:{
+        dejeuner: makeMeal(i, 'dejeuner'),
+        diner: makeMeal(i, 'diner')
+      }
+    });
+  }
+  return days;
+}
+const DAYS = buildDays();
+
+/* ============================= STATE ============================= */
+let foyer = [];
+let currentIndex = todayIndex();
+let currentMeal = 'dejeuner';
+let budgetOnly = false;
+
+function currentRecipe(){
+  return DAYS[currentIndex].meals[currentMeal];
+}
+
+function todayIndex(){
+  const now = new Date();
+  let idx = DAYS.findIndex(d => d.month===now.getMonth() && d.day===now.getDate());
+  if(idx===-1) idx = DAYS.findIndex(d => d.month===1 && d.day===28); // fallback for Feb 29 on non-leap years
+  return idx;
+}
+
+/* ============================= STORAGE ============================= */
+async function loadFoyer(){
+  try{
+    const res = await window.storage.get('foyer', false);
+    if(res && res.value){ foyer = JSON.parse(res.value); }
+  }catch(e){ foyer = []; }
+  renderFoyer();
+}
+async function saveFoyer(){
+  try{ await window.storage.set('foyer', JSON.stringify(foyer), false); }
+  catch(e){ console.error('Erreur de sauvegarde', e); }
+}
+
+/* ============================= NUTRITION MATH ============================= */
+const ACTIVITY_FACTORS = {sedentaire:1.2, actif:1.55, sportif:1.75};
+
+function bmr(p){
+  return p.sexe==='H'
+    ? 10*p.poids + 6.25*p.taille - 5*p.age + 5
+    : 10*p.poids + 6.25*p.taille - 5*p.age - 161;
+}
+function targetKcalForMeal(p, recipe){
+  const tdee = bmr(p) * ACTIVITY_FACTORS[p.activite];
+  return tdee * recipe.mealShare;
+}
+function multiplierFor(p, recipe){
+  let m = targetKcalForMeal(p, recipe) / recipe.kcalPerServing;
+  if(p.activite==='sportif') m *= 1.0; // protein boost applied separately at ingredient level
+  return Math.max(0.5, Math.min(2.0, m));
+}
+
+/* ============================= RENDER ============================= */
+function fmtQty(n, unit){
+  if(unit==='portion') return '';
+  const rounded = n < 10 ? Math.round(n*2)/2 : Math.round(n);
+  return `${rounded} ${unit}`;
+}
+
+function renderFoyer(){
+  const chips = document.getElementById('foyerChips');
+  chips.innerHTML = '';
+  if(foyer.length===0){
+    chips.innerHTML = '<span style="font-size:12px;color:rgba(246,240,222,0.4);">Personne ajoutée pour l\'instant</span>';
+  }
+  foyer.forEach((p, idx)=>{
+    const el = document.createElement('div');
+    el.className='chip';
+    el.innerHTML = `<span class="dot"></span>${p.name}<button data-idx="${idx}" title="Retirer">&times;</button>`;
+    chips.appendChild(el);
+  });
+  chips.querySelectorAll('button[data-idx]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const idx = parseInt(e.currentTarget.dataset.idx,10);
+      foyer.splice(idx,1);
+      saveFoyer();
+      renderFoyer();
+      renderRecipe();
+    });
+  });
+
+  const recipe = currentRecipe();
+  const budgetBox = document.getElementById('budgetTotal');
+  let totalCost;
+  if(foyer.length===0){
+    totalCost = recipe.costPerServing * 2;
+  } else {
+    totalCost = foyer.reduce((s,p)=> s + recipe.costPerServing * multiplierFor(p, recipe), 0);
+  }
+  budgetBox.innerHTML = `<div class="budget-box"><span>Budget de ce repas</span><span class="bamount">≈ ${totalCost.toFixed(2).replace('.',',')} €</span></div>`;
+
+  const list = document.getElementById('personList');
+  if(foyer.length===0){
+    list.innerHTML = '<p class="hint" style="margin:0;">Ajoutez au moins une personne pour voir les quantités personnalisées.</p>';
+    return;
+  }
+  list.innerHTML = foyer.map(p=>{
+    const kcal = Math.round(targetKcalForMeal(p, recipe));
+    return `<div class="person-row">
+      <div>
+        <div class="pname">${p.name}</div>
+        <div class="pmeta">${p.sexe==='H'?'Homme':'Femme'} · ${p.age} ans · ${activiteLabel(p.activite)}</div>
+      </div>
+      <div class="pkcal">${kcal} kcal</div>
+    </div>`;
+  }).join('');
+}
+function activiteLabel(a){
+  return {sedentaire:'Sédentaire', actif:'Actif', sportif:'Sportif'}[a] || a;
+}
+function budgetIcon(tier){
+  return {eco:'€', moyen:'€€', genereux:'€€€'}[tier] || '€';
+}
+
+function renderRecipe(){
+  const r = currentRecipe();
+  const day = DAYS[currentIndex];
+  document.getElementById('dayBadge').textContent = `Jour ${currentIndex+1} / 366`;
+  document.getElementById('datePicker').value = pickerValue(day);
+  document.querySelectorAll('.meal-tab').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.meal === currentMeal);
+  });
+
+  const vegPct = Math.round((r.vegGrams/(r.vegGrams+r.proteinGrams+r.carbGrams))*100);
+  const protPct = Math.round((r.proteinGrams/(r.vegGrams+r.proteinGrams+r.carbGrams))*100);
+  const carbPct = 100 - vegPct - protPct;
+  const plateGradient = `conic-gradient(var(--pine) 0 ${vegPct}%, var(--berry) ${vegPct}% ${vegPct+protPct}%, var(--gold) ${vegPct+protPct}% 100%)`;
+
+  const ingredientsHtml = r.ingredients.map(ing=>{
+    let totalQty, breakdown='';
+    if(foyer.length===0){
+      totalQty = ing.qty * 2; // default: standard duo portion
+      breakdown = `<div class="ing-breakdown">Base pour 2 — ajoutez votre foyer pour personnaliser</div>`;
+    } else {
+      let total = 0;
+      const parts = foyer.map(p=>{
+        const m = multiplierFor(p, r);
+        let personQty = ing.qty * m;
+        if(p.activite==='sportif' && ing.cat==='protéine') personQty *= 1.15;
+        total += personQty;
+        return `${p.name.split(' ')[0]}: ${fmtQty(personQty, ing.unit)}`;
+      });
+      totalQty = total;
+      breakdown = ing.unit==='portion' ? '' : `<div class="ing-breakdown">${parts.join(' · ')}</div>`;
+    }
+    return `<div class="ing-row">
+      <div><span class="ing-name">${ing.name}</span><span class="ing-cat">${ing.cat}</span>${breakdown}</div>
+      <div class="ing-qty">${fmtQty(totalQty, ing.unit)}</div>
+    </div>`;
+  }).join('');
+
+  const stepsHtml = r.steps.map((s,i)=>`
+    <div class="step"><div class="step-num">${i+1}</div><p>${s}</p></div>
+  `).join('');
+
+  document.getElementById('recipeCard').innerHTML = `
+    <div class="recipe-head">
+      <div>
+        <div class="plate" style="background:${plateGradient}"></div>
+        <div class="plate-legend">
+          <span><span class="swatch" style="background:var(--pine)"></span>Légumes ${vegPct}%</span>
+          <span><span class="swatch" style="background:var(--berry)"></span>Protéines ${protPct}%</span>
+          <span><span class="swatch" style="background:var(--gold)"></span>Féculents ${carbPct}%</span>
+        </div>
+      </div>
+      <div class="recipe-titles">
+        <div class="tag-row">
+          <span class="tag cuisine">${r.cuisine}</span>
+          <span class="tag time">${r.prepTime} min</span>
+          <span class="tag kcal">≈ ${Math.round(r.kcalPerServing)} kcal / part</span>
+          <span class="tag price ${r.budgetTier}">${budgetIcon(r.budgetTier)} ${r.costPerServing.toFixed(2).replace('.',',')} € / part</span>
+        </div>
+        <h2>${r.title}</h2>
+        <p class="desc">${day.dateLabel} · ${r.mealLabel} — une combinaison composée par l'almanach pour rester rapide, variée et équilibrée entre légumes, protéines et féculents complets.</p>
+      </div>
+    </div>
+    <div class="section-title">Ingrédients</div>
+    <div class="ingredients">${ingredientsHtml}</div>
+    <div class="section-title">Préparation</div>
+    <div class="steps">${stepsHtml}</div>
+    <div class="foot-note">Estimation nutritionnelle indicative (formule de Mifflin-St Jeor, ~${Math.round(r.mealShare*100)}% des besoins journaliers pour ce repas), fournie à titre pratique pour ajuster les quantités de cuisine — elle ne remplace pas l'avis d'un professionnel de santé, en particulier pour un enfant, une femme enceinte ou un objectif médical.</div>
+  `;
+  renderFoyer();
+}
+
+function pickerValue(r){
+  const y = new Date().getFullYear();
+  const mm = String(r.month+1).padStart(2,'0');
+  const dd = String(r.day).padStart(2,'0');
+  return `${y}-${mm}-${dd}`;
+}
+
+function flatList(){
+  const out = [];
+  DAYS.forEach((day, idx)=>{
+    ['dejeuner','diner'].forEach(mealKey=>{
+      const r = day.meals[mealKey];
+      out.push({dayIndex:idx, mealKey, title:r.title, cuisine:r.cuisine, budgetTier:r.budgetTier, mealLabel:r.mealLabel, dateLabel:day.dateLabel});
+    });
+  });
+  return out;
+}
+
+function renderBrowseList(filter=''){
+  const list = document.getElementById('recipeList');
+  const f = filter.trim().toLowerCase();
+  let filtered = flatList().filter(r => !f || r.title.toLowerCase().includes(f) || r.cuisine.toLowerCase().includes(f));
+  if(budgetOnly) filtered = filtered.filter(r => r.budgetTier === 'eco');
+  list.innerHTML = filtered.slice(0,200).map(r=>`
+    <div class="recipe-list-item" data-day="${r.dayIndex}" data-meal="${r.mealKey}">
+      <span>${r.title}</span>
+      <span class="rli-date">${budgetIcon(r.budgetTier)} · ${r.mealLabel[0]} · ${r.dateLabel}</span>
+    </div>
+  `).join('') || '<p class="hint">Aucune recette trouvée pour ce filtre.</p>';
+  list.querySelectorAll('.recipe-list-item').forEach(item=>{
+    item.addEventListener('click', ()=>{
+      currentIndex = parseInt(item.dataset.day,10);
+      currentMeal = item.dataset.meal;
+      renderRecipe();
+    });
+  });
+}
+
+/* ============================= EVENTS ============================= */
+document.getElementById('prevDay').addEventListener('click', ()=>{
+  currentIndex = findNextIndex(-1); renderRecipe();
+});
+document.getElementById('nextDay').addEventListener('click', ()=>{
+  currentIndex = findNextIndex(1); renderRecipe();
+});
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  currentIndex = todayIndex(); renderRecipe();
+});
+document.getElementById('budgetOnly').addEventListener('change', (e)=>{
+  budgetOnly = e.target.checked;
+  if(budgetOnly && DAYS[currentIndex].meals[currentMeal].budgetTier !== 'eco'){
+    currentIndex = findNextIndex(1);
+  }
+  renderRecipe();
+  if(document.getElementById('recipeList').classList.contains('open')){
+    renderBrowseList(document.getElementById('searchInput').value);
+  }
+});
+document.querySelectorAll('.meal-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    currentMeal = btn.dataset.meal;
+    renderRecipe();
+  });
+});
+function findNextIndex(step){
+  let idx = currentIndex;
+  for(let i=0;i<366;i++){
+    idx = (idx+step+366)%366;
+    if(!budgetOnly || DAYS[idx].meals[currentMeal].budgetTier==='eco') return idx;
+  }
+  return idx;
+}
+document.getElementById('datePicker').addEventListener('change', (e)=>{
+  const val = e.target.value;
+  if(!val) return;
+  const [y,m,d] = val.split('-').map(Number);
+  let idx = DAYS.findIndex(day=>day.month===m-1 && day.day===d);
+  if(idx===-1) idx = DAYS.findIndex(day=>day.month===1 && day.day===28);
+  currentIndex = idx;
+  renderRecipe();
+});
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  document.getElementById('recipeList').classList.add('open');
+  document.getElementById('toggleBrowse').textContent = 'Masquer la liste';
+  renderBrowseList(e.target.value);
+});
+document.getElementById('toggleBrowse').addEventListener('click', ()=>{
+  const list = document.getElementById('recipeList');
+  const open = list.classList.toggle('open');
+  document.getElementById('toggleBrowse').textContent = open ? 'Masquer la liste' : 'Parcourir les 366 recettes';
+  if(open) renderBrowseList(document.getElementById('searchInput').value);
+});
+
+const overlay = document.getElementById('overlay');
+document.getElementById('openAddPerson').addEventListener('click', ()=>{
+  overlay.classList.add('open');
+});
+document.getElementById('cancelAdd').addEventListener('click', ()=>{
+  overlay.classList.remove('open');
+});
+overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.classList.remove('open'); });
+
+document.getElementById('confirmAdd').addEventListener('click', ()=>{
+  const name = document.getElementById('pName').value.trim();
+  const sexe = document.getElementById('pSexe').value;
+  const age = parseFloat(document.getElementById('pAge').value);
+  const taille = parseFloat(document.getElementById('pTaille').value);
+  const poids = parseFloat(document.getElementById('pPoids').value);
+  const activite = document.getElementById('pActivite').value;
+
+  if(!name || !age || !taille || !poids){
+    alert("Merci de remplir le prénom, l'âge, la taille et le poids.");
+    return;
+  }
+  foyer.push({name, sexe, age, taille, poids, activite});
+  saveFoyer();
+  renderFoyer();
+  renderRecipe();
+  overlay.classList.remove('open');
+  ['pName','pAge','pTaille','pPoids'].forEach(id=>document.getElementById(id).value='');
+});
+
+/* ============================= INIT ============================= */
+loadFoyer().then(renderRecipe);
+</script>
+</body>
+</html>
